@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Run It Back — 3on3 FreeStyle Scrims</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="court-lines"></div>
+
+<header class="topnav">
+  <div class="brand" id="brandHome" style="cursor:pointer;">
+    <div class="ball"></div>
+    <div>
+      <div class="name">RUN IT <span>BACK</span></div>
+      <div class="tag">3on3 FreeStyle scrim finder</div>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="active" data-view="browse">Browse Scrims</button>
+    <button data-view="room" id="roomTabBtn" style="display:none;">Room</button>
+  </nav>
+
+  <div style="display:flex; align-items:center; gap:12px;">
+    <button class="auth-btn secondary" id="createRoomBtn" style="display:none;">+ Create Room</button>
+    <div id="authSlot"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= BROWSE VIEW ================= -->
+  <section id="view-browse">
+    <div class="page-head">
+      <h1>Find a scrim</h1>
+      <p>Public rooms running right now. Streamer rooms that are live show up first.</p>
+    </div>
+
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Search room or host…">
+      <select id="platformFilter">
+        <option value="">All platforms</option>
+        <option value="PC">PC</option>
+        <option value="PlayStation">PlayStation</option>
+        <option value="Xbox">Xbox</option>
+      </select>
+      <select id="typeFilter">
+        <option value="">All room types</option>
+        <option value="casual">Casual</option>
+        <option value="ranked">Ranked Practice</option>
+        <option value="challenge">Streamer Challenge</option>
+      </select>
+      <label class="chip-toggle"><input type="checkbox" id="streamerOnlyFilter"> Streamers only</label>
+      <input type="text" id="privateCodeInput" placeholder="Have an invite code?" style="max-width:170px;">
+      <button class="auth-btn secondary" id="joinByCodeBtn">Join private room</button>
+    </div>
+
+    <div class="room-grid" id="roomGrid"><div class="empty-note">Loading rooms…</div></div>
+  </section>
+
+  <!-- ================= ROOM VIEW ================= -->
+  <section id="view-room" style="display:none;">
+    <div class="room-view">
+
+      <div>
+        <div class="card">
+          <div class="room-title-row">
+            <div>
+              <h2 id="roomName">—</h2>
+              <div class="sub" id="roomSub">—</div>
+            </div>
+            <div class="tag-row" id="roomTags"></div>
+          </div>
+
+          <div id="streamBox"></div>
+
+          <div class="host-only" id="liveToggleRow" style="display:none; margin-top:12px; align-items:center; gap:10px;">
+            <div class="switch" id="liveSwitch"><div class="knob"></div></div>
+            <span style="font-size:12.5px; color:var(--text-dim);">Mark this room as live on Twitch</span>
+          </div>
+        </div>
+
+        <div class="card court-card">
+          <div class="court-head">
+            <h3>ON THE COURT</h3>
+            <span class="result-flag" id="resultFlag" style="display:none;">Result reported — waiting for host to kick</span>
+          </div>
+
+          <div class="vs-row" id="courtRow"></div>
+
+          <div class="court-controls host-only" id="courtControls" style="display:none;">
+            <button class="btn btn-kick" id="kickBtn">Kick squad from court</button>
+            <button class="btn btn-win" id="reportBtn">Report result</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3 class="section-label">ROOM INFO</h3>
+          <div class="info-list" id="roomInfoList"></div>
+        </div>
+
+        <div class="card chat-card">
+          <h3 class="section-label">ROOM CHAT</h3>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Say something…" maxlength="300">
+            <button id="chatSend">Send</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card queue-card" style="margin-top:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 class="section-label" style="margin:0;">NEXT IN LINE</h3>
+        <button class="auth-btn" id="joinQueueBtn">Join queue</button>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </div>
+  </section>
+
+  <div class="footer-note">Real accounts, rooms, queue and chat — no in-game matchmaking API, so joining a match means coordinating in chat and meeting up in-game.</div>
+</main>
+
+<!-- ================= AUTH MODAL ================= -->
+<div class="modal-overlay" id="authOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="authClose">✕</button>
+    <h2 id="authHeading">Create your account</h2>
+    <div class="modal-sub">Sign up to join queues, host rooms, and chat.</div>
+
+    <div class="auth-tabs">
+      <button class="active" data-mode="signup">Sign Up</button>
+      <button data-mode="login">Log In</button>
+    </div>
+
+    <form id="authForm">
+      <div class="field">
+        <label>Gamertag</label>
+        <input type="text" id="fieldGamertag" placeholder="e.g. CourtVisionTV" autocomplete="off">
+        <div class="field-error" id="errGamertag"></div>
+      </div>
+      <div class="field" id="platformField">
+        <label>Platform</label>
+        <select id="fieldPlatform">
+          <option value="PC">PC</option>
+          <option value="PlayStation">PlayStation</option>
+          <option value="Xbox">Xbox</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="fieldPassword" placeholder="At least 4 characters" autocomplete="off">
+        <div class="field-error" id="errPassword"></div>
+      </div>
+      <button type="submit" class="modal-submit" id="authSubmit">Sign Up</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= CREATE ROOM MODAL ================= -->
+<div class="modal-overlay" id="createOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="createClose">✕</button>
+    <h2>Create a room</h2>
+    <div class="modal-sub">Set it up, then share the room (or invite code, if private).</div>
+    <form id="createForm">
+      <div class="field">
+        <label>Room name</label>
+        <input type="text" id="cName" placeholder="e.g. Baseline Kings Open Run">
+        <div class="field-error" id="errCName"></div>
+      </div>
+      <div class="field">
+        <label>Room type</label>
+        <select id="cType">
+          <option value="casual">Casual</option>
+          <option value="ranked">Ranked Practice</option>
+          <option value="challenge">Streamer Challenge</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Platform</label>
+        <select id="cPlatform">
+          <option value="PC">PC</option>
+          <option value="PlayStation">PlayStation</option>
+          <option value="Xbox">Xbox</option>
+        </select>
+      </div>
+      <label class="chip-toggle" style="margin-bottom:14px;"><input type="checkbox" id="cCrossplay" checked> Crossplay allowed</label>
+      <div class="field">
+        <label>Twitch URL (optional)</label>
+        <input type="text" id="cTwitch" placeholder="https://twitch.tv/yourname">
+      </div>
+      <div class="field">
+        <label>Visibility</label>
+        <select id="cVisibility">
+          <option value="public">Public — listed on Browse Scrims</option>
+          <option value="private">Private — invite code only</option>
+        </select>
+      </div>
+      <button type="submit" class="modal-submit">Create Room</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= JOIN QUEUE MODAL ================= -->
+<div class="modal-overlay" id="queueOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="queueClose">✕</button>
+    <h2>Join the queue</h2>
+    <div class="modal-sub">List your squad — up to 3 players.</div>
+    <form id="queueForm">
+      <div class="field">
+        <label>Squad name</label>
+        <input type="text" id="qSquadName" placeholder="e.g. Blacktop Legends">
+        <div class="field-error" id="errSquadName"></div>
+      </div>
+      <div class="field">
+        <label>Player 1</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="qP1Name" placeholder="Gamertag" style="flex:2;">
+          <select id="qP1Pos" style="flex:1;"><option value="SH">Shooter</option><option value="SL">Slasher</option><option value="BG">Big</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Player 2 (optional)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="qP2Name" placeholder="Gamertag" style="flex:2;">
+          <select id="qP2Pos" style="flex:1;"><option value="SH">Shooter</option><option value="SL">Slasher</option><option value="BG">Big</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Player 3 (optional)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="qP3Name" placeholder="Gamertag" style="flex:2;">
+          <select id="qP3Pos" style="flex:1;"><option value="SH">Shooter</option><option value="SL">Slasher</option><option value="BG">Big</option></select>
+        </div>
+      </div>
+      <button type="submit" class="modal-submit">Get In Line</button>
+    </form>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

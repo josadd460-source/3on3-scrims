@@ -1,0 +1,10 @@
+{
+  "name": "run-it-back-3on3-scrims",
+  "version": "0.1.0",
+  "description": "3on3 FreeStyle scrims finder",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {}
+}
